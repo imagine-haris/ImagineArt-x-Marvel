@@ -42,7 +42,7 @@ a{color:inherit}
 @keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
 .duo{display:flex;align-items:center;gap:calc(var(--lh)*.42);--lh:clamp(20px,4.4cqw,30px);margin-bottom:clamp(18px,3cqw,28px);animation:rise .6s .2s both}
 .duo img{display:block;height:var(--lh);width:auto}
-.duo a img,.duo .w{filter:brightness(0) invert(1)}
+.duo a img{filter:brightness(0) invert(1)}
 .duo span{font:500 calc(var(--lh)*.62)/1 var(--sans);color:#fff}
 .pitch{container-type:inline-size}
 h1{font-size:clamp(56px,min(25.5cqw,23vh),230px);transform-origin:0 100%;animation:slam .5s .35s cubic-bezier(.2,1.3,.4,1) both}
@@ -74,9 +74,10 @@ h1 span{display:block;font-size:.5em;line-height:.96;margin-bottom:.06em}
 
 /* seats + form */
 .seats{position:relative;background:#0c0709;isolation:isolate}
-.view{position:relative;background:#000;padding-top:clamp(48px,7vw,96px);text-align:center}
+.view{position:relative;overflow:clip;background:#000;padding-top:clamp(48px,7vw,96px);text-align:center}
 .view img{display:block;width:min(1120px,100%);height:auto;margin:0 auto;-webkit-mask:linear-gradient(90deg,transparent,#000 14% 86%,transparent);mask:linear-gradient(90deg,transparent,#000 14% 86%,transparent)}
 .view::after{content:"";position:absolute;inset:auto 0 0;height:45%;background:linear-gradient(0deg,#0c0709 6%,transparent)}
+#storm{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .view h2{position:relative;z-index:1;margin-top:-.42em;padding:0 20px;font-size:clamp(54px,9vw,140px)}
 .entry{position:relative;z-index:1;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(32px,6vw,88px);padding:clamp(40px,5vw,72px) var(--gut) clamp(72px,9vw,128px)}
 .entry h3{font-size:clamp(40px,4.4vw,64px)}
@@ -93,12 +94,12 @@ footer>*{position:relative}
 footer img{display:block;width:100%;height:auto;filter:brightness(0) invert(1)}
 .legal{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 32px;margin-top:36px;font-size:14px;color:rgba(255,255,255,.78)}
 
-#gate{width:100vw;height:100dvh;max-width:none;max-height:none;background:rgba(8,5,8,.93);cursor:pointer}
-#gate>div{display:grid;place-content:center;justify-items:center;gap:22px;height:100%;padding:20px;text-align:center}
-#gate .duo{--lh:26px;margin:0}
-#gate p{font:italic 900 clamp(48px,9vw,120px)/.88 var(--loud);text-transform:uppercase;max-width:9em;text-wrap:balance}
-#gate .btn{position:static;padding:0 52px;margin-top:8px;background:var(--red);font:600 18px var(--sans)}
-#gate small{font-size:15px;color:var(--soft)}
+.sound{position:fixed;z-index:10;left:20px;bottom:20px;display:flex;align-items:center;gap:10px;min-height:44px;padding:0 16px;background:rgba(15,15,15,.86);border:1px solid rgba(255,255,255,.28);color:#fff;font:500 15px var(--sans);cursor:pointer}
+.sound:hover{border-color:#fff}
+.sound.small{padding:0 16px;gap:0}.sound.small #soundtext{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.bars{display:flex;align-items:center;gap:3px;height:16px}.bars i{width:3px;height:100%;background:var(--red);transform:scaleY(.2)}
+.sound.on .bars i{animation:bar .8s ease-in-out infinite alternate}.sound.on .bars i:nth-child(2){animation-delay:-.3s}.sound.on .bars i:nth-child(3){animation-delay:-.55s}
+@keyframes bar{from{transform:scaleY(.25)}to{transform:scaleY(1)}}
 dialog{width:min(1100px,94vw);padding:0;border:0;background:#000;color:#fff;overflow:visible}
 dialog::backdrop{background:rgba(5,3,6,.9)}
 dialog iframe{display:block;width:100%;aspect-ratio:16/9;border:0}
@@ -157,6 +158,7 @@ dialog iframe{display:block;width:100%;aspect-ratio:16/9;border:0}
 <section class="seats">
   <div class="view">
     <picture><source type="image/avif" srcset="assets/eyes.avif"><img src="assets/eyes.webp" width="1800" height="634" loading="lazy" alt="Doctor Doom's eyes, staring out from behind his mask"></picture>
+    <canvas id="storm" aria-hidden="true"></canvas>
     <h2>Only five get in</h2>
   </div>
   <div class="entry" id="enter">
@@ -177,12 +179,7 @@ dialog iframe{display:block;width:100%;aspect-ratio:16/9;border:0}
   <div class="legal"><span>© 2026 Vyro. All rights reserved.</span><span>Avengers: Doomsday and its characters belong to Marvel.</span></div>
 </footer>
 
-<dialog id="gate" aria-label="Enter the site"><div>
-  <div class="duo"><img src="assets/marvel-logo.png" alt="Marvel" width="354" height="142"><span aria-hidden="true">×</span><img src="assets/imagineart-logo.svg" alt="ImagineArt" width="297" height="57" class="w"></div>
-  <p>Five free tickets to Doomsday</p>
-  <button class="btn" type="button" autofocus>Enter</button>
-  <small>Plays with sound</small>
-</div></dialog>
+<button class="sound" id="sound" type="button"><span class="bars" aria-hidden="true"><i></i><i></i><i></i></span><span id="soundtext">Sound off</span></button>
 
 <dialog id="trailer" aria-label="Avengers: Doomsday final trailer"><button type="button" id="close">Close</button><div id="player"></div><a id="onyt" target="_blank" rel="noopener">Watch on YouTube</a></dialog>
 
@@ -238,29 +235,79 @@ $("#close").onclick = () => dlg.close();
 dlg.onclick = e => e.target === dlg && dlg.close();
 dlg.onclose = () => $("#player").replaceChildren();
 
-/* music: plays on arrival and loops. Browsers may block sound until the visitor clicks, so a moment of silence is tried first:
-   if that is refused, the Enter screen opens and its click starts the music.
-   It pauses only while the trailer is open or the tab is in the background. */
-const gate = $("#gate"), tune = new Audio("data:audio/wav;base64,UklGRrQBAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YZABAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA"); tune.loop = true; tune.volume = .55;
-let song = "", loaded = false, allowed = false;
-const quiet = () => dlg.open || document.hidden;
+/* music: plays on arrival and loops. Where the browser blocks sound on arrival, it starts on the first click, tap or key press.
+   The toggle turns it off and on. It also pauses while the trailer is open or the tab is in the background. */
+const snd = $("#sound"), tune = new Audio("data:audio/wav;base64,UklGRrQBAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YZABAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA"); tune.loop = true; tune.volume = .55;
+let song = "", loaded = false, allowed = false, want = true;
+try { want = localStorage.getItem("music") !== "off"; } catch {}
+const quiet = () => !want || dlg.open || document.hidden;
+const show = () => { const on = want && allowed && !tune.paused; snd.classList.toggle("on", on); $("#soundtext").textContent = on ? "Sound on" : "Sound off"; };
 const play = () => {
   if (quiet()) return;
   if (song && !loaded) { loaded = true; tune.src = song; }
-  tune.play().then(() => { allowed = true; if (quiet()) tune.pause(); else if (song && !loaded) play(); })
-    .catch(e => { if (e.name === "NotAllowedError" && !allowed && !gate.open && !dlg.open) gate.showModal(); });
+  tune.play().then(() => { allowed = true; if (quiet()) tune.pause(); else if (song && !loaded) play(); show(); }).catch(() => {});
 };
 const hush = () => quiet() ? tune.pause() : play();
 if (CONFIG.music) {
+  tune.onplay = tune.onpause = show;
   play();
   ready(async () => { // fetched whole, so it plays whatever file type or partial loading the server supports
     let url = CONFIG.music;
     try { const r = await fetch(url); if (r.ok) url = URL.createObjectURL(new Blob([await r.arrayBuffer()], {type: /\.mp3$/i.test(url) ? "audio/mpeg" : "audio/mp4"})); } catch {}
     song = url; if (allowed) play();
   });
-  gate.onclick = () => { gate.close(); play(); $("#hero").getAnimations({subtree:true}).forEach(a => { if (a.effect.getTiming().iterations === 1 && a.animationName) { a.cancel(); a.play(); } }); };
-  ["click","keydown","touchend"].forEach(n => addEventListener(n, e => { if (!allowed && !e.target.closest?.("#gate,#play")) play(); }));
+  snd.onclick = () => { want = !snd.classList.contains("on"); try { localStorage.setItem("music", want ? "on" : "off"); } catch {} hush(); show(); };
+  ["click","keydown","touchend"].forEach(n => addEventListener(n, e => { if (!allowed && !e.target.closest?.("#sound,#play")) play(); }));
   document.addEventListener("visibilitychange", hush); dlg.addEventListener("close", hush);
+  new IntersectionObserver(([e]) => snd.classList.toggle("small", !e.isIntersecting), {rootMargin:"-45% 0px 0px"}).observe($("#hero"));
+} else snd.hidden = true;
+
+/* lightning over the eyes: three strikes as the section scrolls in, then one more now and then while scrolling down through it.
+   Strikes are spaced so there are never more than two flashes in a second. */
+if (!still) {
+  const view = $(".view"), eyes = $(".view img"), sc = $("#storm"), sg = sc.getContext("2d");
+  let bolts = [], running = false, seen = false, lastHit = -1e9, lastY = scrollY, sw, sh;
+  const jag = (x1,y1,x2,y2,rough) => { // split a line in half repeatedly, pushing each midpoint sideways
+    let pts = [[x1,y1],[x2,y2]];
+    for (let d = Math.hypot(x2-x1,y2-y1)*rough; d > 5; d *= .54) pts = pts.flatMap((p,i) => { if (!i) return [p]; const q = pts[i-1]; return [[(p[0]+q[0])/2+rnd(-d,d),(p[1]+q[1])/2+rnd(-d,d)*.35],p]; });
+    return pts;
+  };
+  const strike = (from,to) => {
+    const b = eyes.getBoundingClientRect(), v = view.getBoundingClientRect(), X = f => b.left-v.left+b.width*f, Y = f => b.top-v.top+b.height*f;
+    const main = jag(X(from),-10,X(to[0]),Y(to[1]),.2), size = Math.max(.62,Math.min(1.5,b.width/720)), lines = [{p:main,w:6.5*size}];
+    for (let i = 0; i < 6; i++) { // forks
+      const a = main[Math.floor(main.length*rnd(.2,.85))], side = Math.random() < .5 ? -1 : 1, len = b.width*rnd(.07,.2);
+      lines.push({p:jag(a[0],a[1],a[0]+side*len,a[1]+len*rnd(.5,1.1),.22),w:2.8*size});
+    }
+    bolts.push({lines,t:performance.now()}); lastHit = performance.now();
+    if (!running) { running = true; requestAnimationFrame(draw); }
+  };
+  const draw = now => {
+    const D = Math.min(devicePixelRatio||1,2);
+    if (sw !== view.clientWidth || sh !== view.clientHeight || !sc.style.length) { sw = view.clientWidth; sh = view.clientHeight; sc.width = sw*D; sc.height = sh*D; sc.style.opacity = 1; }
+    sg.setTransform(D,0,0,D,0,0); sg.clearRect(0,0,sw,sh);
+    bolts = bolts.filter(b => now-b.t < 620);
+    let glow = bolts.reduce((m,b) => Math.max(m,(1-(now-b.t)/620)**2),0);
+    const g2 = sg.createRadialGradient(sw/2,sh*.3,0,sw/2,sh*.3,Math.max(sw*.6,sh)); // the whole section lights up
+    g2.addColorStop(0,`rgba(138,63,252,${.34*glow})`); g2.addColorStop(1,"rgba(138,63,252,0)"); sg.fillStyle = g2; sg.fillRect(0,0,sw,sh);
+    for (const b of bolts) {
+      const k = Math.max(0,1-(now-b.t)/620), a = Math.min(1,k*k*1.7);
+      sg.lineJoin = "miter"; sg.lineCap = "round";
+      for (const [grow,color,alpha] of [[5,"138,63,252",.28],[2.4,"138,63,252",.85],[1,"255,255,255",1]]) for (const l of b.lines) {
+        sg.beginPath(); l.p.forEach(([x,y],i) => sg[i?"lineTo":"moveTo"](x,y));
+        sg.strokeStyle = `rgba(${color},${alpha*a})`; sg.lineWidth = l.w*grow*(.5+.5*k); sg.stroke();
+      }
+    }
+    eyes.style.filter = glow > .01 ? `brightness(${(1+glow*.75).toFixed(3)}) contrast(${(1+glow*.12).toFixed(3)})` : "";
+    eyes.style.transform = glow > .25 ? `translate(${rnd(-3,3)*glow}px,${rnd(-3,3)*glow}px)` : "";
+    if (bolts.length) requestAnimationFrame(draw); else running = false;
+  };
+  const left = () => strike(rnd(.12,.3),[rnd(.2,.27),.62]), right = () => strike(rnd(.7,.88),[rnd(.73,.8),.62]), middle = () => strike(rnd(.4,.6),[.5,.34]);
+  new IntersectionObserver(([e]) => {
+    if (e.intersectionRatio >= .4 && !seen) { seen = true; left(); setTimeout(right,560); setTimeout(middle,1500); }
+    else if (!e.isIntersecting) seen = false; // strikes again the next time it scrolls in
+  }, {threshold:[0,.4]}).observe(view);
+  addEventListener("scroll", () => { const down = scrollY > lastY; lastY = scrollY; if (seen && down && performance.now()-lastHit > 1900) [left,right,middle][Math.random()*3|0](); }, {passive:true});
 }
 
 /* 3D shards: tumbling plates thrown from the blast past the camera */
