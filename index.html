@@ -27,14 +27,14 @@ a{color:inherit}
 .skip{position:absolute;left:-999px}.skip:focus{left:16px;top:16px;z-index:20;background:#fff;color:#000;padding:10px 16px}
 
 /* hero */
-.hero{--gut:max(32px,calc((100vw - 1720px)/2 + 32px));--px:calc(100% - var(--gut) - var(--pw)/2);--pw:min(44vw,calc(90svh*.7326),860px);--py:59%;position:relative;min-height:max(100svh,620px);overflow:hidden;background:#0a0709;isolation:isolate;display:grid;grid-template-columns:minmax(0,1fr) var(--pw);align-items:center;gap:clamp(24px,4vw,64px);padding:3svh var(--gut)}
+.hero{--gut:max(32px,calc((100vw - 1720px)/2 + 32px));--px:calc(100% - var(--gut) - var(--pw)/2);--pw:min(44vw,calc(90svh*.7326),860px);--py:59%;position:relative;min-height:max(100svh,620px);overflow:hidden;background:var(--bg);isolation:isolate;display:grid;grid-template-columns:minmax(0,1fr) var(--pw);align-items:center;gap:clamp(24px,4vw,64px);padding:3svh var(--gut)}
 .back{position:absolute;inset:0;z-index:-3}
 .back video{position:absolute;inset:0;opacity:0;transition:opacity .6s}.back video.on{opacity:1}
 .back video,.back img{display:block;width:100%;height:100%;object-fit:cover;object-position:100% 60%}
-.back::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(10,7,9,.88),rgba(10,7,9,.6) 40%,transparent 62%),linear-gradient(0deg,var(--bg),transparent 16%)}
+.back::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,var(--bg) 1%,transparent 18%),linear-gradient(90deg,rgba(10,7,9,.88),rgba(10,7,9,.6) 40%,transparent 62%)}
 #shards{position:absolute;inset:0;z-index:-1;width:100%;height:100%;pointer-events:none;--fade:linear-gradient(90deg,rgba(0,0,0,.22) 36%,#000 54%);-webkit-mask:var(--fade);mask:var(--fade)}
-.flash{position:absolute;inset:0;z-index:2;background:radial-gradient(circle at var(--px) var(--py),#fff,#ff5a4a 28%,#8a3ffc 60%,transparent 85%);animation:flash .7s ease-out both;pointer-events:none}
-.sheet{perspective:1400px;animation:hit .7s cubic-bezier(.16,1.2,.3,1) both}
+.flash{position:absolute;inset:0;z-index:3;background:radial-gradient(circle at var(--px) var(--py),#fff,#ff5a4a 28%,#8a3ffc 60%,transparent 85%);animation:flash .7s ease-out both;pointer-events:none}
+.sheet{position:relative;z-index:2;perspective:1400px;animation:hit .7s cubic-bezier(.16,1.2,.3,1) both}
 .sheet img{display:block;width:100%;height:auto;transform:rotateY(calc(-7deg + var(--rx,0)*9deg)) rotateX(calc(var(--ry,0)*-7deg));transition:transform .25s ease-out;box-shadow:0 30px 90px rgba(0,0,0,.75)}
 @keyframes flash{from{opacity:1}to{opacity:0}}
 @keyframes hit{from{transform:scale(1.35);opacity:0}to{transform:none;opacity:1}}
@@ -44,6 +44,8 @@ a{color:inherit}
 .duo img{display:block;height:var(--lh);width:auto}
 .duo a img{filter:brightness(0) invert(1)}
 .duo span{font:500 calc(var(--lh)*.62)/1 var(--sans);color:#fff}
+#word{font-weight:inherit}
+#spark{position:absolute;z-index:1;left:0;width:100%;pointer-events:none}
 .pitch{container-type:inline-size}
 h1{font-size:clamp(56px,min(25.5cqw,23vh),230px);transform-origin:0 100%;animation:slam .5s .35s cubic-bezier(.2,1.3,.4,1) both}
 h1 span{display:block;font-size:.5em;line-height:.96;margin-bottom:.06em}
@@ -56,7 +58,7 @@ h1 span{display:block;font-size:.5em;line-height:.96;margin-bottom:.06em}
 .ghost:hover{text-decoration-color:#fff}
 
 /* comic strip */
-.strip{padding:clamp(64px,9vw,120px) 0 clamp(72px,9vw,128px)}
+.strip{padding:clamp(64px,9vw,120px) 0 clamp(40px,5vw,72px)}
 .strip h2{padding:0 var(--gut);font-size:clamp(48px,6.4vw,92px)}
 .panels{--cut:clamp(28px,4.4vw,72px);list-style:none;margin:clamp(28px,4vw,52px) 0 0;padding:0 clamp(12px,2vw,28px);display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
 .panels li{position:relative;height:clamp(460px,46vw,660px);overflow:hidden;background:#1a1a1a}
@@ -65,7 +67,7 @@ h1 span{display:block;font-size:.5em;line-height:.96;margin-bottom:.06em}
 .panels li:nth-child(3){clip-path:polygon(var(--cut) 0,100% 0,100% 100%,0 100%)}
 .panels img{width:100%;height:100%;object-fit:cover;transition:transform .5s cubic-bezier(.2,.7,.2,1)}
 .panels li:hover img{transform:scale(1.05)}
-.panels li::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(10,6,12,.96) 8%,rgba(10,6,12,.78) 34%,transparent 62%)}
+.panels li::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,var(--bg) 3%,rgba(15,15,15,.8) 34%,transparent 62%)}
 .cap{position:absolute;z-index:1;left:0;right:0;bottom:0;padding:0 calc(var(--cut) + 20px) 34px calc(var(--cut) + 4px)}
 .panels li:first-child .cap{padding-left:28px}.panels li:last-child .cap{padding-right:28px}
 .cap h3{font-size:clamp(34px,3.5vw,52px)}
@@ -73,12 +75,12 @@ h1 span{display:block;font-size:.5em;line-height:.96;margin-bottom:.06em}
 .cap a{color:#fff;text-underline-offset:4px;text-decoration-color:rgba(255,255,255,.45)}
 
 /* seats + form */
-.seats{position:relative;background:#0c0709;isolation:isolate}
-.view{position:relative;overflow:clip;background:#000;padding-top:clamp(48px,7vw,96px);text-align:center}
-.view img{display:block;width:min(1120px,100%);height:auto;margin:0 auto;-webkit-mask:linear-gradient(90deg,transparent,#000 14% 86%,transparent);mask:linear-gradient(90deg,transparent,#000 14% 86%,transparent)}
-.view::after{content:"";position:absolute;inset:auto 0 0;height:45%;background:linear-gradient(0deg,#0c0709 6%,transparent)}
-#storm{position:absolute;z-index:0;left:0;top:0;width:100%;pointer-events:none}
-.view h2{position:relative;z-index:1;margin-top:-.42em;padding:0 20px;font-size:clamp(54px,9vw,140px)}
+.seats{position:relative;background:var(--bg);isolation:isolate}
+.view{position:relative;overflow:clip;text-align:center}
+.view img{--side:linear-gradient(90deg,transparent 3%,#000 33% 67%,transparent 97%);display:block;width:min(1240px,100%);height:auto;margin:0 auto;mix-blend-mode:lighten;-webkit-mask:var(--side);mask:var(--side)}
+.view::after{content:"";position:absolute;inset:auto 0 0;height:52%;background:linear-gradient(0deg,var(--bg) 22%,transparent)}
+#storm{--in:linear-gradient(0deg,#000 calc(100% - 190px),transparent);position:absolute;z-index:0;left:0;top:-90px;width:100%;pointer-events:none;-webkit-mask:var(--in);mask:var(--in)}
+.view h2{position:relative;z-index:1;margin-top:-1.05em;padding:0 20px;font-size:clamp(54px,9vw,140px)}
 .entry{position:relative;z-index:1;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(32px,6vw,88px);padding:clamp(40px,5vw,72px) var(--gut) clamp(72px,9vw,128px)}
 #rules{align-self:start}
 .entry h3{font-size:clamp(40px,4.4vw,64px)}
@@ -89,7 +91,7 @@ h1 span{display:block;font-size:.5em;line-height:.96;margin-bottom:.06em}
 .soon{display:grid;place-content:center;gap:8px;min-height:240px;text-align:center}
 .soon b{font:italic 900 44px/1 var(--loud);text-transform:uppercase}
 
-footer{position:relative;overflow:hidden;background:#070707;padding:64px var(--gut) 32px}
+footer{position:relative;overflow:hidden;background:var(--bg);padding:64px var(--gut) 32px}
 footer::before{content:"";position:absolute;inset:auto 0 0;height:75%;background:linear-gradient(0deg,rgba(138,63,252,.5),rgba(230,36,41,.22) 55%,transparent)}
 footer>*{position:relative}
 footer img{display:block;width:100%;height:auto;filter:brightness(0) invert(1)}
@@ -109,6 +111,8 @@ dialog iframe{display:block;width:100%;aspect-ratio:16/9;border:0}
 
 @media(min-width:681px) and (max-aspect-ratio:1/1){.hero{min-height:0;padding-block:64px}}
 @media(max-width:680px){
+ .sound{transition:opacity .2s,visibility .2s}.sound.away{opacity:0;visibility:hidden}
+ .view img{width:130%;margin:0 -15%}
  .hero{--gut:20px;--pw:100vw;--px:50%;--py:60%;display:block;padding:0 0 36px;min-height:0}
  .back{display:none}
  #shards{--fade:linear-gradient(0deg,#000 46%,rgba(0,0,0,.22) 60%)}
@@ -139,10 +143,11 @@ dialog iframe{display:block;width:100%;aspect-ratio:16/9;border:0}
   <div class="flash" aria-hidden="true"></div>
   <div class="pitch">
     <div class="duo"><img src="assets/marvel-logo.png" alt="Marvel" width="354" height="142"><span aria-hidden="true">×</span><a href="https://www.imagine.art/home"><img src="assets/imagineart-logo.svg" alt="ImagineArt" width="297" height="57"></a></div>
-    <h1><span>Free tickets to Avengers: </span>Doomsday</h1>
+    <h1><span>Free tickets to Avengers: </span><b id="word">Doomsday</b></h1>
     <p>Show us the best thing you've made on ImagineArt. The five best entries each win a free ticket.</p>
     <div class="acts"><a class="btn" href="#enter">Enter for a ticket</a><button class="ghost" id="play" type="button">Watch the trailer</button></div>
   </div>
+  <canvas id="spark" aria-hidden="true"></canvas>
   <div class="sheet"><picture><source type="image/avif" srcset="assets/poster-s.avif 820w, assets/poster.avif 1400w" sizes="(max-width:680px) 100vw, 44vw"><img id="poster" src="assets/poster.webp" srcset="assets/poster-s.webp 820w, assets/poster.webp 1400w" sizes="(max-width:680px) 100vw, 44vw" width="1400" height="1910" fetchpriority="high" alt="Avengers: Doomsday comic poster. Doctor Doom looms over the Fantastic Four, the X-Men and the Avengers around the Avengers emblem."></picture></div>
 </section>
 
@@ -158,7 +163,7 @@ dialog iframe{display:block;width:100%;aspect-ratio:16/9;border:0}
 
 <section class="seats">
   <div class="view">
-    <picture><source type="image/avif" srcset="assets/eyes.avif"><img src="assets/eyes.webp" width="1800" height="634" loading="lazy" alt="Doctor Doom's eyes, staring out from behind his mask"></picture>
+    <picture><source type="image/avif" srcset="assets/eyes-s.avif 900w, assets/eyes.avif 1700w" sizes="(max-width:680px) 130vw, min(1240px,100vw)"><img src="assets/eyes.webp" srcset="assets/eyes-s.webp 900w, assets/eyes.webp 1700w" sizes="(max-width:680px) 130vw, min(1240px,100vw)" width="1700" height="1070" loading="lazy" alt="Doctor Doom, hooded and masked, staring straight out"></picture>
     <h2>Only five get in</h2>
   </div>
   <canvas id="storm" aria-hidden="true"></canvas>
@@ -261,24 +266,61 @@ if (CONFIG.music) {
   ["click","keydown","touchend"].forEach(n => addEventListener(n, e => { if (!allowed && !e.target.closest?.("#sound,#play")) play(); }));
   document.addEventListener("visibilitychange", hush); dlg.addEventListener("close", hush);
   new IntersectionObserver(([e]) => snd.classList.toggle("small", !e.isIntersecting), {rootMargin:"-45% 0px 0px"}).observe($("#hero"));
+  new IntersectionObserver(([e]) => snd.classList.toggle("away", e.isIntersecting), {rootMargin:"-82% 0px 0px"}).observe($("#form")); // phones: never covers the form
 } else snd.hidden = true;
+
+/* shared lightning tools */
+const rnd = (a,b) => a + Math.random()*(b-a);
+const LIFE = 680, GREEN = "46,230,92", CORE = "226,255,233";
+const jag = (x1,y1,x2,y2,rough) => { // split a line in half repeatedly, pushing each midpoint off to the side
+  let pts = [[x1,y1],[x2,y2]];
+  const L = Math.hypot(x2-x1,y2-y1)||1, ux = (x2-x1)/L, uy = (y2-y1)/L;
+  for (let d = L*rough; d > 5; d *= .54) pts = pts.flatMap((p,i) => { if (!i) return [p]; const q = pts[i-1], off = rnd(-d,d), on = rnd(-d,d)*.35; return [[(p[0]+q[0])/2-uy*off+ux*on,(p[1]+q[1])/2+ux*off+uy*on],p]; });
+  return pts;
+};
+const paint = (sg,bolts,now,pen) => { for (const b of bolts) {
+  const k = Math.min(1,1-(now-b.t)/LIFE), a = Math.min(1,k*k*1.7);
+  for (const [grow,color,alpha] of [[5,GREEN,.2],[2.4,GREEN,.85],[1,CORE,1]]) { sg.strokeStyle = pen(color,alpha*a);
+    for (const l of b.lines) { sg.beginPath(); l.p.forEach(([x,y],i) => sg[i?"lineTo":"moveTo"](x,y)); sg.lineWidth = l.w*grow*(.5+.5*k); sg.stroke(); } }
+} };
+const glowOf = (bolts,now) => bolts.reduce((m,b) => Math.max(m,Math.min(1,1-(now-b.t)/LIFE)**2),0);
+
+/* sideways lightning across the headline word: twice as the page opens, then every few seconds while it is on screen */
+if (!still) {
+  const word = $("#word"), sc = $("#spark"), sg = sc.getContext("2d");
+  let bolts = [], running = false, near = true, next = 0;
+  const draw = now => {
+    const d = sc.width/sc.clientWidth;
+    sg.setTransform(d,0,0,d,0,0); sg.clearRect(0,0,sc.clientWidth,sc.clientHeight);
+    bolts = bolts.filter(b => now-b.t < LIFE);
+    sg.lineJoin = "miter"; sg.lineCap = "round"; paint(sg,bolts,now,(c,a) => `rgba(${c},${a})`);
+    const glow = glowOf(bolts,now); word.style.textShadow = glow > .01 ? `0 0 ${(.16*glow).toFixed(3)}em rgba(${GREEN},${(.6*glow).toFixed(3)})` : "";
+    if (bolts.length) requestAnimationFrame(draw); else running = false;
+  };
+  const strike = () => {
+    const h = $("#hero").getBoundingClientRect(), w = word.getBoundingClientRect(), p = $("#poster").getBoundingClientRect(), W = h.width, H = Math.round(w.height*2.6), d = Math.min(devicePixelRatio||1,1.5);
+    sc.style.top = Math.round(w.top-h.top-w.height*.8)+"px"; sc.style.height = H+"px"; sc.width = W*d; sc.height = H*d;
+    const end = p.left-h.left > w.right-h.left ? p.left-h.left+24 : W+20, mid = w.height*1.3, size = Math.max(.5,Math.min(1,w.height/130)); // ends tucked behind the poster
+    const main = jag(-20,mid+rnd(-.25,.25)*w.height,end,mid+rnd(-.2,.2)*w.height,.045), lines = [{p:main,w:2.8*size}];
+    for (let i = 0; i < 6; i++) { const a = main[Math.floor(main.length*rnd(.04,.9))], up = Math.random() < .5 ? -1 : 1, len = w.height*rnd(.2,.5); lines.push({p:jag(a[0],a[1],a[0]+len*rnd(.7,1.5),a[1]+up*len*.75,.2),w:1.3*size}); }
+    bolts.push({lines,t:performance.now()});
+    if (!running) { running = true; requestAnimationFrame(draw); }
+  };
+  const again = () => { clearTimeout(next); next = setTimeout(() => { if (near && !document.hidden && !dlg.open) strike(); again(); }, rnd(3800,6200)); };
+  new IntersectionObserver(([e]) => near = e.isIntersecting, {threshold:.5}).observe(word);
+  document.fonts.ready.then(() => { setTimeout(strike,1000); setTimeout(strike,1750); again(); });
+}
 
 /* green lightning: hits the mask, then runs on down behind the ticket text to its last line.
    Three strikes as the section scrolls in, one as the text arrives, then one now and then while scrolling down.
    Strikes are spaced so there are never more than two flashes in a second. */
 if (!still) {
   const sec = $(".seats"), view = $(".view"), eyes = $(".view img"), rules = $("#rules"), sc = $("#storm"), sg = sc.getContext("2d");
-  const LIFE = 680, GREEN = "46,230,92", CORE = "226,255,233";
   let bolts = [], running = false, seen = false, inside = false, lastHit = -1e9, lastY = scrollY, sw = 0, sh = 0, D = 1;
-  const box = el => { const a = el.getBoundingClientRect(), b = sec.getBoundingClientRect(); return {x:a.left-b.left, y:a.top-b.top, w:a.width, h:a.height}; };
+  const box = el => { const a = el.getBoundingClientRect(), b = sc.getBoundingClientRect(); return {x:a.left-b.left, y:a.top-b.top, w:a.width, h:a.height}; };
   const fit = () => { // the canvas ends at the last line of the ticket text
     const t = box(rules), w = sec.clientWidth, h = Math.ceil(t.y+t.h+12), d = Math.min(devicePixelRatio||1,1.5);
     if (w !== sw || h !== sh || d !== D || !sc.style.height) { sw = w; sh = h; D = d; sc.style.height = h+"px"; sc.width = w*d; sc.height = h*d; }
-  };
-  const jag = (x1,y1,x2,y2,rough) => { // split a line in half repeatedly, pushing each midpoint sideways
-    let pts = [[x1,y1],[x2,y2]];
-    for (let d = Math.hypot(x2-x1,y2-y1)*rough; d > 5; d *= .54) pts = pts.flatMap((p,i) => { if (!i) return [p]; const q = pts[i-1]; return [[(p[0]+q[0])/2+rnd(-d,d),(p[1]+q[1])/2+rnd(-d,d)*.35],p]; });
-    return pts;
   };
   const strike = (from,mask,end) => { // from: start across the mask's width; mask: point it hits; end: where it lands across the ticket text
     fit();
@@ -295,22 +337,18 @@ if (!still) {
     fit();
     sg.setTransform(D,0,0,D,0,0); sg.clearRect(0,0,sw,sh);
     bolts = bolts.filter(b => now-b.t < LIFE);
-    const glow = bolts.reduce((m,b) => Math.max(m,Math.min(1,1-(now-b.t)/LIFE)**2),0);
+    const glow = glowOf(bolts,now);
     const sky = sg.createLinearGradient(0,0,0,sh); // the whole section lights up, fading out at the last line
     sky.addColorStop(0,`rgba(${GREEN},${.2*glow})`); sky.addColorStop(.6,`rgba(${GREEN},${.11*glow})`); sky.addColorStop(1,`rgba(${GREEN},0)`);
     sg.fillStyle = sky; sg.fillRect(0,0,sw,sh);
     sg.lineJoin = "miter"; sg.lineCap = "round";
-    const cut = view.offsetHeight/sh, pen = (c,a) => { const f = sg.createLinearGradient(0,0,0,sh); f.addColorStop(0,`rgba(${c},${a})`); f.addColorStop(cut,`rgba(${c},${a})`); f.addColorStop(Math.min(1,cut+.06),`rgba(${c},${a*.55})`); f.addColorStop(1,`rgba(${c},${a*.55})`); return f; }; // softer behind the words
-    for (const b of bolts) {
-      const k = Math.min(1,1-(now-b.t)/LIFE), a = Math.min(1,k*k*1.7);
-      for (const [grow,color,alpha] of [[5,GREEN,.2],[2.4,GREEN,.85],[1,CORE,1]]) { sg.strokeStyle = pen(color,alpha*a);
-        for (const l of b.lines) { sg.beginPath(); l.p.forEach(([x,y],i) => sg[i?"lineTo":"moveTo"](x,y)); sg.lineWidth = l.w*grow*(.5+.5*k); sg.stroke(); } }
-    }
+    const cut = (view.offsetHeight+90)/sh, pen = (c,a) => { const f = sg.createLinearGradient(0,0,0,sh); f.addColorStop(0,`rgba(${c},${a})`); f.addColorStop(cut,`rgba(${c},${a})`); f.addColorStop(Math.min(1,cut+.06),`rgba(${c},${a*.55})`); f.addColorStop(1,`rgba(${c},${a*.55})`); return f; }; // softer behind the words
+    paint(sg,bolts,now,pen);
     eyes.style.filter = glow > .01 ? `brightness(${(1+glow*.75).toFixed(3)}) contrast(${(1+glow*.12).toFixed(3)})` : "";
     eyes.style.transform = glow > .25 ? `translate(${rnd(-3,3)*glow}px,${rnd(-3,3)*glow}px)` : "";
     if (bolts.length) requestAnimationFrame(draw); else running = false;
   };
-  const hits = [() => strike(rnd(.12,.3),[rnd(.2,.27),.62],rnd(.1,.35)), () => strike(rnd(.7,.88),[rnd(.73,.8),.62],rnd(.8,1)), () => strike(rnd(.4,.6),[.5,.34],rnd(.4,.7))];
+  const hits = [() => strike(rnd(.18,.36),[rnd(.27,.32),.7],rnd(.1,.35)), () => strike(rnd(.64,.82),[rnd(.66,.71),.7],rnd(.8,1)), () => strike(rnd(.42,.58),[.49,.38],rnd(.4,.7))];
   new IntersectionObserver(([e]) => {
     if (e.intersectionRatio >= .4 && !seen) { seen = true; hits[0](); setTimeout(hits[1],560); setTimeout(hits[2],1500); }
     else if (!e.isIntersecting) seen = false; // strikes again the next time it scrolls in
@@ -323,7 +361,6 @@ if (!still) {
 const cv = $("#shards"), g = cv.getContext("2d"), hero = $("#hero");
 let W, H, D, parts = [], last = 0, on = true;
 const tones = [[230,36,41],[138,63,252],[244,239,230],[244,178,35],[43,108,196],[28,20,26]];
-const rnd = (a,b) => a + Math.random()*(b-a);
 function size(){ D = Math.min(devicePixelRatio||1,2); W = hero.clientWidth; H = hero.clientHeight; cv.width = W*D; cv.height = H*D; }
 function shard(power){
   const a = rnd(0,6.283), r = rnd(.15,1)*power, n = 3 + (Math.random()*3|0), s = rnd(8,34);
