@@ -13,10 +13,11 @@ export function HeadlineLightning() {
     const canvas = ref.current;
     const hero = canvas?.parentElement;
     const word = hero?.querySelector<HTMLElement>('[data-hero="word"]');
-    const poster = hero?.querySelector<HTMLElement>('[data-hero="poster"]');
-    if (!canvas || !hero || !word || !poster || prefersReducedMotion()) return;
+      if (!canvas || !hero || !word || prefersReducedMotion()) return;
 
     let onScreen = true;
+    let start = 0;
+    let end = 0;
     let stopped = false;
     const timers = new Set<number>();
     const later = (run: () => void, delay: number) => {
@@ -31,14 +32,21 @@ export function HeadlineLightning() {
       const density = canvas.width / canvas.clientWidth;
       ctx.setTransform(density, 0, 0, density, 0, 0);
       ctx.clearRect(0, 0, canvas.clientWidth, canvas.clientHeight);
-      word.style.textShadow = glow > 0.01 ? `0 0 ${0.16 * glow}em rgba(${GREEN},${0.6 * glow})` : "";
-      return (color, alpha) => `rgba(${color},${alpha})`;
+      word.style.textShadow = glow > 0.01 ? `0 0 ${0.28 * glow}em rgba(${GREEN},${0.9 * glow})` : "";
+      // Both tips fade out, so the bolt thins into the air instead of ending bluntly.
+      return (color, alpha) => {
+        const stroke = ctx.createLinearGradient(start, 0, end, 0);
+        stroke.addColorStop(0, `rgba(${color},0)`);
+        stroke.addColorStop(0.07, `rgba(${color},${alpha})`);
+        stroke.addColorStop(0.86, `rgba(${color},${alpha})`);
+        stroke.addColorStop(1, `rgba(${color},0)`);
+        return stroke;
+      };
     });
 
     const strike = () => {
       const heroBox = hero.getBoundingClientRect();
       const wordBox = word.getBoundingClientRect();
-      const posterBox = poster.getBoundingClientRect();
       const width = heroBox.width;
       const height = Math.round(wordBox.height * 2.6);
       const density = boltDensity();
@@ -47,24 +55,26 @@ export function HeadlineLightning() {
       canvas.width = width * density;
       canvas.height = height * density;
 
-      // Beside the poster, the bolt ends tucked behind it. On phones it crosses the whole screen.
-      const end = posterBox.left > wordBox.right ? posterBox.left - heroBox.left + 24 : width + 20;
+      // The bolt spans the word and stops just past its last letter, so it never reaches the poster.
+      start = wordBox.left - heroBox.left - wordBox.height * 0.15;
+      end = wordBox.right - heroBox.left + wordBox.height * 0.2;
       const middle = wordBox.height * 1.3;
-      const scale = Math.max(0.5, Math.min(1, wordBox.height / 130));
+      const scale = Math.max(0.62, Math.min(1.4, wordBox.height / 130));
       const main = jagged(
-        -20,
+        start,
         middle + random(-0.25, 0.25) * wordBox.height,
         end,
-        middle + random(-0.2, 0.2) * wordBox.height,
-        0.045,
+        middle + random(-0.25, 0.25) * wordBox.height,
+        0.055,
       );
-      const forks = Array.from({ length: 6 }, (): Line => {
-        const [x, y] = pointAlong(main, 0.04, 0.9);
-        const length = wordBox.height * random(0.2, 0.5);
+      const forks = Array.from({ length: 8 }, (): Line => {
+        const [x, y] = pointAlong(main, 0.04, 0.85);
+        const length = wordBox.height * random(0.35, 0.8);
         const side = Math.random() < 0.5 ? -1 : 1;
-        return { points: jagged(x, y, x + length * random(0.7, 1.5), y + side * length * 0.75, 0.2), width: 1.3 * scale };
+        const tip = Math.min(end, x + length * random(0.7, 1.5));
+        return { points: jagged(x, y, tip, y + side * length * 0.7, 0.2), width: 2.3 * scale };
       });
-      storm.strike([{ points: main, width: 2.8 * scale }, ...forks]);
+      storm.strike([{ points: main, width: 5.5 * scale }, ...forks]);
     };
 
     const repeat = () =>
