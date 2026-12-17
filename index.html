@@ -42,7 +42,7 @@ a{color:inherit}
 @keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
 .duo{display:flex;align-items:center;gap:calc(var(--lh)*.42);--lh:clamp(20px,4.4cqw,30px);margin-bottom:clamp(18px,3cqw,28px);animation:rise .6s .2s both}
 .duo img{display:block;height:var(--lh);width:auto}
-.duo a img{filter:brightness(0) invert(1)}
+.duo a img,.duo .w{filter:brightness(0) invert(1)}
 .duo span{font:500 calc(var(--lh)*.62)/1 var(--sans);color:#fff}
 .pitch{container-type:inline-size}
 h1{font-size:clamp(56px,min(25.5cqw,23vh),230px);transform-origin:0 100%;animation:slam .5s .35s cubic-bezier(.2,1.3,.4,1) both}
@@ -93,11 +93,17 @@ footer>*{position:relative}
 footer img{display:block;width:100%;height:auto;filter:brightness(0) invert(1)}
 .legal{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 32px;margin-top:36px;font-size:14px;color:rgba(255,255,255,.78)}
 
+#gate{width:100vw;height:100dvh;max-width:none;max-height:none;background:rgba(8,5,8,.93);cursor:pointer}
+#gate>div{display:grid;place-content:center;justify-items:center;gap:22px;height:100%;padding:20px;text-align:center}
+#gate .duo{--lh:26px;margin:0}
+#gate p{font:italic 900 clamp(48px,9vw,120px)/.88 var(--loud);text-transform:uppercase;max-width:9em;text-wrap:balance}
+#gate .btn{position:static;padding:0 52px;margin-top:8px;background:var(--red);font:600 18px var(--sans)}
+#gate small{font-size:15px;color:var(--soft)}
 dialog{width:min(1100px,94vw);padding:0;border:0;background:#000;color:#fff;overflow:visible}
 dialog::backdrop{background:rgba(5,3,6,.9)}
 dialog iframe{display:block;width:100%;aspect-ratio:16/9;border:0}
-dialog>a{position:absolute;left:0;top:-52px;display:flex;align-items:center;min-height:44px;font-weight:500;font-size:16px;text-underline-offset:5px}
-dialog button{position:absolute;right:0;top:-52px;min-height:44px;padding:0 4px;background:none;border:0;color:#fff;font:500 16px var(--sans);cursor:pointer}
+#trailer>a{position:absolute;left:0;top:-52px;display:flex;align-items:center;min-height:44px;font-weight:500;font-size:16px;text-underline-offset:5px}
+#trailer button{position:absolute;right:0;top:-52px;min-height:44px;padding:0 4px;background:none;border:0;color:#fff;font:500 16px var(--sans);cursor:pointer}
 
 @media(min-width:681px) and (max-aspect-ratio:1/1){.hero{min-height:0;padding-block:64px}}
 @media(max-width:680px){
@@ -171,6 +177,13 @@ dialog button{position:absolute;right:0;top:-52px;min-height:44px;padding:0 4px;
   <div class="legal"><span>© 2026 Vyro. All rights reserved.</span><span>Avengers: Doomsday and its characters belong to Marvel.</span></div>
 </footer>
 
+<dialog id="gate" aria-label="Enter the site"><div>
+  <div class="duo"><img src="assets/marvel-logo.png" alt="Marvel" width="354" height="142"><span aria-hidden="true">×</span><img src="assets/imagineart-logo.svg" alt="ImagineArt" width="297" height="57" class="w"></div>
+  <p>Five free tickets to Doomsday</p>
+  <button class="btn" type="button" autofocus>Enter</button>
+  <small>Plays with sound</small>
+</div></dialog>
+
 <dialog id="trailer" aria-label="Avengers: Doomsday final trailer"><button type="button" id="close">Close</button><div id="player"></div><a id="onyt" target="_blank" rel="noopener">Watch on YouTube</a></dialog>
 
 <script>
@@ -225,16 +238,30 @@ $("#close").onclick = () => dlg.close();
 dlg.onclick = e => e.target === dlg && dlg.close();
 dlg.onclose = () => $("#player").replaceChildren();
 
-/* music: plays on arrival and loops. Where the browser blocks sound on arrival, it starts on the first click, tap or key press.
+/* music: plays on arrival and loops. Browsers may block sound until the visitor clicks, so a moment of silence is tried first:
+   if that is refused, the Enter screen opens and its click starts the music.
    It pauses only while the trailer is open or the tab is in the background. */
-const tune = new Audio(); tune.loop = true; tune.preload = "none"; tune.volume = .55;
-const quiet = () => !CONFIG.music || dlg.open || document.hidden;
-const starts = ["pointerdown","click","keydown","touchend"], off = () => starts.forEach(n => removeEventListener(n, first));
-const play = () => { if (quiet()) return; if (!tune.src) tune.src = CONFIG.music; tune.play().then(() => { off(); if (quiet()) tune.pause(); }).catch(() => {}); };
-const first = e => { if (!e.target.closest?.("#play")) play(); };
+const gate = $("#gate"), tune = new Audio("data:audio/wav;base64,UklGRrQBAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YZABAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA"); tune.loop = true; tune.volume = .55;
+let song = "", loaded = false, allowed = false;
+const quiet = () => dlg.open || document.hidden;
+const play = () => {
+  if (quiet()) return;
+  if (song && !loaded) { loaded = true; tune.src = song; }
+  tune.play().then(() => { allowed = true; if (quiet()) tune.pause(); else if (song && !loaded) play(); })
+    .catch(e => { if (e.name === "NotAllowedError" && !allowed && !gate.open && !dlg.open) gate.showModal(); });
+};
 const hush = () => quiet() ? tune.pause() : play();
-starts.forEach(n => addEventListener(n, first)); ready(play);
-document.addEventListener("visibilitychange", hush); dlg.addEventListener("close", hush);
+if (CONFIG.music) {
+  play();
+  ready(async () => { // fetched whole, so it plays whatever file type or partial loading the server supports
+    let url = CONFIG.music;
+    try { const r = await fetch(url); if (r.ok) url = URL.createObjectURL(new Blob([await r.arrayBuffer()], {type: /\.mp3$/i.test(url) ? "audio/mpeg" : "audio/mp4"})); } catch {}
+    song = url; if (allowed) play();
+  });
+  gate.onclick = () => { gate.close(); play(); $("#hero").getAnimations({subtree:true}).forEach(a => { if (a.effect.getTiming().iterations === 1 && a.animationName) { a.cancel(); a.play(); } }); };
+  ["click","keydown","touchend"].forEach(n => addEventListener(n, e => { if (!allowed && !e.target.closest?.("#gate,#play")) play(); }));
+  document.addEventListener("visibilitychange", hush); dlg.addEventListener("close", hush);
+}
 
 /* 3D shards: tumbling plates thrown from the blast past the camera */
 const cv = $("#shards"), g = cv.getContext("2d"), hero = $("#hero");
