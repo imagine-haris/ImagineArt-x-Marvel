@@ -1,0 +1,35 @@
+.footer {
+  position: relative;
+  overflow: hidden;
+  background: var(--bg);
+  padding: 64px var(--gut) 32px;
+}
+
+.footer::before {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 75%;
+  background: linear-gradient(0deg, rgba(138, 63, 252, 0.5), rgba(230, 36, 41, 0.22) 55%, transparent);
+}
+
+.footer > * {
+  position: relative;
+}
+
+.footer img {
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: brightness(0) invert(1);
+}
+
+.legal {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px 32px;
+  margin-top: 36px;
+  font-size: 14px;
+  color: rgba(255, 255, 255, 0.78);
+}

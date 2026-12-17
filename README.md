@@ -1,25 +1,35 @@
 # ImagineArt x Marvel: free tickets to Avengers: Doomsday
 
-A one-page static site. There is no build step: open a local server in this folder or host the folder as it is.
+A one-page giveaway site built with Next.js (App Router), React and TypeScript.
+
+## Run it
 
 ```bash
-python3 -m http.server 4173
+npm install
+npm run dev
 ```
 
-Opening `index.html` directly as a file also works, but the trailer button then opens YouTube in a new tab, because YouTube does not play inside pages without a web address.
+Then open http://localhost:3000. For the live version, run `npm run build` and `npm start`.
 
-## Settings
+## Where things are
 
-Edit the `CONFIG` block near the bottom of `index.html`:
-
-| Setting | What it does |
+| Path | What it holds |
 | --- | --- |
-| `music` | Background track. Replace with a licensed file to change the music, or set to `""` to remove it. |
-| `backdrop` | Moving backdrop behind the poster (H.264 fallback). |
-| `trailerId` | YouTube ID of the trailer. |
-| `tallyId` | Tally entry form. |
-| `formLive` | `false` replaces the form with "Entries open soon". |
-| `deadline` | Text shown above the entry rules, for example a closing date. |
+| `src/config/site.ts` | Settings you are likely to change: music, trailer, entry form, closing date, social links |
+| `src/app` | Page, layout, fonts and global styles |
+| `src/components/hero` | First screen: poster, headline, moving backdrop, 3D shards, headline lightning |
+| `src/components/how-to-enter` | The three comic panels |
+| `src/components/entry` | Doom's mask, the green lightning and the Tally entry form |
+| `src/components/trailer` | Trailer window |
+| `src/components/sound` | Music on/off button |
+| `src/lib` | Shared lightning, music and motion code |
+| `public/assets` | Images, video and music |
+
+## Publishing
+
+The page is fully static, so it runs on Vercel or any host that supports Next.js. Set `NEXT_PUBLIC_SITE_URL` to the public address so link previews show the poster.
+
+Chrome's phone preview can squeeze the entry form into a narrow column, because it shrinks embedded pages on high-density screen presets. Real phones are not affected.
 
 ## Credits
 

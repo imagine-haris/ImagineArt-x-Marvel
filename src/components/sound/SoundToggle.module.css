@@ -1,0 +1,82 @@
+.sound {
+  position: fixed;
+  z-index: 10;
+  left: 20px;
+  bottom: 20px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 0 16px;
+  background: rgba(15, 15, 15, 0.86);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  color: #fff;
+  font: 500 15px var(--sans);
+  cursor: pointer;
+}
+
+.sound:hover {
+  border-color: #fff;
+}
+
+.bars {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  height: 16px;
+}
+
+.bars i {
+  width: 3px;
+  height: 100%;
+  background: var(--red);
+  transform: scaleY(0.2);
+}
+
+.on .bars i {
+  animation: bar 0.8s ease-in-out infinite alternate;
+}
+
+.on .bars i:nth-child(2) {
+  animation-delay: -0.3s;
+}
+
+.on .bars i:nth-child(3) {
+  animation-delay: -0.55s;
+}
+
+/* past the first screen: bars only, with the label kept for screen readers */
+.small {
+  gap: 0;
+}
+
+.small .label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@keyframes bar {
+  from {
+    transform: scaleY(0.25);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+
+@media (max-width: 680px) {
+  .sound {
+    transition:
+      opacity 0.2s,
+      visibility 0.2s;
+  }
+
+  .away {
+    opacity: 0;
+    visibility: hidden;
+  }
+}

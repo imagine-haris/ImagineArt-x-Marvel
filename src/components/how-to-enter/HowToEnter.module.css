@@ -1,0 +1,125 @@
+.section {
+  padding: clamp(64px, 9vw, 120px) 0 clamp(40px, 5vw, 72px);
+}
+
+.section h2 {
+  padding: 0 var(--gut);
+  font-size: clamp(48px, 6.4vw, 92px);
+}
+
+/* three comic panels with slanted cuts between them */
+.panels {
+  --cut: clamp(28px, 4.4vw, 72px);
+  list-style: none;
+  margin: clamp(28px, 4vw, 52px) 0 0;
+  padding: 0 clamp(12px, 2vw, 28px);
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.panels li {
+  position: relative;
+  height: clamp(460px, 46vw, 660px);
+  overflow: hidden;
+  background: #1a1a1a;
+}
+
+.panels li:nth-child(1) {
+  clip-path: polygon(0 0, 100% 0, calc(100% - var(--cut)) 100%, 0 100%);
+}
+
+.panels li:nth-child(2) {
+  margin: 0 calc(var(--cut) * -1 + 12px);
+  clip-path: polygon(var(--cut) 0, 100% 0, calc(100% - var(--cut)) 100%, 0 100%);
+  z-index: 1;
+}
+
+.panels li:nth-child(3) {
+  clip-path: polygon(var(--cut) 0, 100% 0, 100% 100%, 0 100%);
+}
+
+.panels img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.panels li:hover img {
+  transform: scale(1.05);
+}
+
+.panels li::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(0deg, var(--bg) 3%, rgba(15, 15, 15, 0.8) 34%, transparent 62%);
+}
+
+.caption {
+  position: absolute;
+  z-index: 1;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 0 calc(var(--cut) + 20px) 34px calc(var(--cut) + 4px);
+}
+
+.panels li:first-child .caption {
+  padding-left: 28px;
+}
+
+.panels li:last-child .caption {
+  padding-right: 28px;
+}
+
+.caption h3 {
+  font-size: clamp(34px, 3.5vw, 52px);
+}
+
+.caption p {
+  margin-top: 12px;
+  color: var(--soft);
+  font-size: 16px;
+}
+
+.caption a {
+  color: #fff;
+  text-underline-offset: 4px;
+  text-decoration-color: rgba(255, 255, 255, 0.45);
+}
+
+@media (max-width: 820px) {
+  .panels {
+    --cut: 34px;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .panels li,
+  .panels li:nth-child(2) {
+    height: 430px;
+    margin: 0;
+  }
+
+  .panels li:nth-child(n + 2) {
+    margin-top: calc(var(--cut) * -1 + 10px);
+  }
+
+  .panels li:nth-child(1) {
+    clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--cut)), 0 100%);
+  }
+
+  .panels li:nth-child(2) {
+    clip-path: polygon(0 var(--cut), 100% 0, 100% calc(100% - var(--cut)), 0 100%);
+  }
+
+  .panels li:nth-child(3) {
+    clip-path: polygon(0 var(--cut), 100% 0, 100% 100%, 0 100%);
+  }
+
+  .caption,
+  .panels li:first-child .caption,
+  .panels li:last-child .caption {
+    padding: 0 22px 52px;
+  }
+}
