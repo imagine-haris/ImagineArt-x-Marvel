@@ -1,6 +1,7 @@
 /** Everything you are likely to change lives here. */
 export const site = {
-  title: "Win a ticket to Avengers: Doomsday | ImagineArt",
+  /** Text on the browser tab. */
+  title: "ImagineArt X Marvel",
   description:
     "Post the best thing you've made on ImagineArt, tag us and send your links. The five best entries each win a free ticket to Avengers: Doomsday.",
 
