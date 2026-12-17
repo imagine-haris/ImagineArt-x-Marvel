@@ -77,9 +77,10 @@ h1 span{display:block;font-size:.5em;line-height:.96;margin-bottom:.06em}
 .view{position:relative;overflow:clip;background:#000;padding-top:clamp(48px,7vw,96px);text-align:center}
 .view img{display:block;width:min(1120px,100%);height:auto;margin:0 auto;-webkit-mask:linear-gradient(90deg,transparent,#000 14% 86%,transparent);mask:linear-gradient(90deg,transparent,#000 14% 86%,transparent)}
 .view::after{content:"";position:absolute;inset:auto 0 0;height:45%;background:linear-gradient(0deg,#0c0709 6%,transparent)}
-#storm{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#storm{position:absolute;z-index:0;left:0;top:0;width:100%;pointer-events:none}
 .view h2{position:relative;z-index:1;margin-top:-.42em;padding:0 20px;font-size:clamp(54px,9vw,140px)}
 .entry{position:relative;z-index:1;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(32px,6vw,88px);padding:clamp(40px,5vw,72px) var(--gut) clamp(72px,9vw,128px)}
+#rules{align-self:start}
 .entry h3{font-size:clamp(40px,4.4vw,64px)}
 .entry p{margin-top:18px;color:var(--soft);max-width:34em}
 .entry strong{color:#fff;font-weight:600}
@@ -158,11 +159,11 @@ dialog iframe{display:block;width:100%;aspect-ratio:16/9;border:0}
 <section class="seats">
   <div class="view">
     <picture><source type="image/avif" srcset="assets/eyes.avif"><img src="assets/eyes.webp" width="1800" height="634" loading="lazy" alt="Doctor Doom's eyes, staring out from behind his mask"></picture>
-    <canvas id="storm" aria-hidden="true"></canvas>
     <h2>Only five get in</h2>
   </div>
+  <canvas id="storm" aria-hidden="true"></canvas>
   <div class="entry" id="enter">
-    <div>
+    <div id="rules">
       <h3>Enter for a ticket</h3>
       <p id="deadline" hidden></p>
       <p><strong>Open your Drive link.</strong> Set sharing to “Anyone with the link can view”, or we can't judge your work.</p>
@@ -262,52 +263,60 @@ if (CONFIG.music) {
   new IntersectionObserver(([e]) => snd.classList.toggle("small", !e.isIntersecting), {rootMargin:"-45% 0px 0px"}).observe($("#hero"));
 } else snd.hidden = true;
 
-/* lightning over the eyes: three strikes as the section scrolls in, then one more now and then while scrolling down through it.
+/* green lightning: hits the mask, then runs on down behind the ticket text to its last line.
+   Three strikes as the section scrolls in, one as the text arrives, then one now and then while scrolling down.
    Strikes are spaced so there are never more than two flashes in a second. */
 if (!still) {
-  const view = $(".view"), eyes = $(".view img"), sc = $("#storm"), sg = sc.getContext("2d");
-  let bolts = [], running = false, seen = false, lastHit = -1e9, lastY = scrollY, sw, sh;
+  const sec = $(".seats"), view = $(".view"), eyes = $(".view img"), rules = $("#rules"), sc = $("#storm"), sg = sc.getContext("2d");
+  const LIFE = 680, GREEN = "46,230,92", CORE = "226,255,233";
+  let bolts = [], running = false, seen = false, inside = false, lastHit = -1e9, lastY = scrollY, sw = 0, sh = 0, D = 1;
+  const box = el => { const a = el.getBoundingClientRect(), b = sec.getBoundingClientRect(); return {x:a.left-b.left, y:a.top-b.top, w:a.width, h:a.height}; };
+  const fit = () => { // the canvas ends at the last line of the ticket text
+    const t = box(rules), w = sec.clientWidth, h = Math.ceil(t.y+t.h+12), d = Math.min(devicePixelRatio||1,1.5);
+    if (w !== sw || h !== sh || d !== D || !sc.style.height) { sw = w; sh = h; D = d; sc.style.height = h+"px"; sc.width = w*d; sc.height = h*d; }
+  };
   const jag = (x1,y1,x2,y2,rough) => { // split a line in half repeatedly, pushing each midpoint sideways
     let pts = [[x1,y1],[x2,y2]];
     for (let d = Math.hypot(x2-x1,y2-y1)*rough; d > 5; d *= .54) pts = pts.flatMap((p,i) => { if (!i) return [p]; const q = pts[i-1]; return [[(p[0]+q[0])/2+rnd(-d,d),(p[1]+q[1])/2+rnd(-d,d)*.35],p]; });
     return pts;
   };
-  const strike = (from,to) => {
-    const b = eyes.getBoundingClientRect(), v = view.getBoundingClientRect(), X = f => b.left-v.left+b.width*f, Y = f => b.top-v.top+b.height*f;
-    const main = jag(X(from),-10,X(to[0]),Y(to[1]),.2), size = Math.max(.62,Math.min(1.5,b.width/720)), lines = [{p:main,w:6.5*size}];
-    for (let i = 0; i < 6; i++) { // forks
-      const a = main[Math.floor(main.length*rnd(.2,.85))], side = Math.random() < .5 ? -1 : 1, len = b.width*rnd(.07,.2);
-      lines.push({p:jag(a[0],a[1],a[0]+side*len,a[1]+len*rnd(.5,1.1),.22),w:2.8*size});
+  const strike = (from,mask,end) => { // from: start across the mask's width; mask: point it hits; end: where it lands across the ticket text
+    fit();
+    const b = box(eyes), t = box(rules), hx = b.x+b.w*mask[0], hy = b.y+b.h*mask[1], size = Math.max(.62,Math.min(1.5,b.w/720));
+    const main = jag(b.x+b.w*from,-10,hx,hy,.18).concat(jag(hx,hy,t.x+t.w*end,t.y+t.h,.13).slice(1)), lines = [{p:main,w:6.5*size}];
+    for (let i = 0; i < 10; i++) { // forks, all the way down
+      const a = main[Math.floor(main.length*rnd(.1,.92))], side = Math.random() < .5 ? -1 : 1, len = b.w*rnd(.07,.2);
+      lines.push({p:jag(a[0],a[1],a[0]+side*len,a[1]+len*rnd(.5,1.1),.22),w:2.6*size});
     }
     bolts.push({lines,t:performance.now()}); lastHit = performance.now();
     if (!running) { running = true; requestAnimationFrame(draw); }
   };
   const draw = now => {
-    const D = Math.min(devicePixelRatio||1,2);
-    if (sw !== view.clientWidth || sh !== view.clientHeight || !sc.style.length) { sw = view.clientWidth; sh = view.clientHeight; sc.width = sw*D; sc.height = sh*D; sc.style.opacity = 1; }
+    fit();
     sg.setTransform(D,0,0,D,0,0); sg.clearRect(0,0,sw,sh);
-    bolts = bolts.filter(b => now-b.t < 620);
-    let glow = bolts.reduce((m,b) => Math.max(m,(1-(now-b.t)/620)**2),0);
-    const g2 = sg.createRadialGradient(sw/2,sh*.3,0,sw/2,sh*.3,Math.max(sw*.6,sh)); // the whole section lights up
-    g2.addColorStop(0,`rgba(138,63,252,${.34*glow})`); g2.addColorStop(1,"rgba(138,63,252,0)"); sg.fillStyle = g2; sg.fillRect(0,0,sw,sh);
+    bolts = bolts.filter(b => now-b.t < LIFE);
+    const glow = bolts.reduce((m,b) => Math.max(m,Math.min(1,1-(now-b.t)/LIFE)**2),0);
+    const sky = sg.createLinearGradient(0,0,0,sh); // the whole section lights up, fading out at the last line
+    sky.addColorStop(0,`rgba(${GREEN},${.2*glow})`); sky.addColorStop(.6,`rgba(${GREEN},${.11*glow})`); sky.addColorStop(1,`rgba(${GREEN},0)`);
+    sg.fillStyle = sky; sg.fillRect(0,0,sw,sh);
+    sg.lineJoin = "miter"; sg.lineCap = "round";
+    const cut = view.offsetHeight/sh, pen = (c,a) => { const f = sg.createLinearGradient(0,0,0,sh); f.addColorStop(0,`rgba(${c},${a})`); f.addColorStop(cut,`rgba(${c},${a})`); f.addColorStop(Math.min(1,cut+.06),`rgba(${c},${a*.55})`); f.addColorStop(1,`rgba(${c},${a*.55})`); return f; }; // softer behind the words
     for (const b of bolts) {
-      const k = Math.max(0,1-(now-b.t)/620), a = Math.min(1,k*k*1.7);
-      sg.lineJoin = "miter"; sg.lineCap = "round";
-      for (const [grow,color,alpha] of [[5,"138,63,252",.28],[2.4,"138,63,252",.85],[1,"255,255,255",1]]) for (const l of b.lines) {
-        sg.beginPath(); l.p.forEach(([x,y],i) => sg[i?"lineTo":"moveTo"](x,y));
-        sg.strokeStyle = `rgba(${color},${alpha*a})`; sg.lineWidth = l.w*grow*(.5+.5*k); sg.stroke();
-      }
+      const k = Math.min(1,1-(now-b.t)/LIFE), a = Math.min(1,k*k*1.7);
+      for (const [grow,color,alpha] of [[5,GREEN,.2],[2.4,GREEN,.85],[1,CORE,1]]) { sg.strokeStyle = pen(color,alpha*a);
+        for (const l of b.lines) { sg.beginPath(); l.p.forEach(([x,y],i) => sg[i?"lineTo":"moveTo"](x,y)); sg.lineWidth = l.w*grow*(.5+.5*k); sg.stroke(); } }
     }
     eyes.style.filter = glow > .01 ? `brightness(${(1+glow*.75).toFixed(3)}) contrast(${(1+glow*.12).toFixed(3)})` : "";
     eyes.style.transform = glow > .25 ? `translate(${rnd(-3,3)*glow}px,${rnd(-3,3)*glow}px)` : "";
     if (bolts.length) requestAnimationFrame(draw); else running = false;
   };
-  const left = () => strike(rnd(.12,.3),[rnd(.2,.27),.62]), right = () => strike(rnd(.7,.88),[rnd(.73,.8),.62]), middle = () => strike(rnd(.4,.6),[.5,.34]);
+  const hits = [() => strike(rnd(.12,.3),[rnd(.2,.27),.62],rnd(.1,.35)), () => strike(rnd(.7,.88),[rnd(.73,.8),.62],rnd(.8,1)), () => strike(rnd(.4,.6),[.5,.34],rnd(.4,.7))];
   new IntersectionObserver(([e]) => {
-    if (e.intersectionRatio >= .4 && !seen) { seen = true; left(); setTimeout(right,560); setTimeout(middle,1500); }
+    if (e.intersectionRatio >= .4 && !seen) { seen = true; hits[0](); setTimeout(hits[1],560); setTimeout(hits[2],1500); }
     else if (!e.isIntersecting) seen = false; // strikes again the next time it scrolls in
   }, {threshold:[0,.4]}).observe(view);
-  addEventListener("scroll", () => { const down = scrollY > lastY; lastY = scrollY; if (seen && down && performance.now()-lastHit > 1900) [left,right,middle][Math.random()*3|0](); }, {passive:true});
+  new IntersectionObserver(([e]) => { inside = e.isIntersecting; if (inside && performance.now()-lastHit > 1000) hits[0](); }, {threshold:.3}).observe(rules);
+  addEventListener("scroll", () => { const down = scrollY > lastY; lastY = scrollY; if ((seen || inside) && down && performance.now()-lastHit > 1900) hits[Math.random()*3|0](); }, {passive:true});
 }
 
 /* 3D shards: tumbling plates thrown from the blast past the camera */
